@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "origins-resonance",
+  "version": "${version}",
+  "name": "Origins: Resonance",
+  "description": "Signature weapons that resonate with your origin.",
+  "authors": [
+    "Shuuphe"
+  ],
+  "license": "MIT",
+  "icon": "assets/origins-resonance/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.shuuphe.originsresonance.OriginsResonance"
+    ],
+    "client": [
+      "net.shuuphe.originsresonance.client.OriginsResonanceClient"
+    ],
+    "fabric-datagen": [
+      "net.shuuphe.originsresonance.client.OriginsResonanceDataGenerator"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~26.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "origins-legacy": "*"
+  }
+}
