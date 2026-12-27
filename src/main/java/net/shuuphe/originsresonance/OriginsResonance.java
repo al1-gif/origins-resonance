@@ -1,30 +1,30 @@
 package net.shuuphe.originsresonance;
 
 import net.fabricmc.api.ModInitializer;
-
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.shuuphe.originsresonance.api.ResonanceEntrypoint;
+import net.shuuphe.originsresonance.item.ModItems;
+import net.shuuphe.originsresonance.impl.EnchantmentRules;
+import net.shuuphe.originsresonance.impl.MarkPayload;
+import net.shuuphe.originsresonance.impl.PassiveDispatcher;
+import net.shuuphe.originsresonance.origins.OriginsHook;
 
 public class OriginsResonance implements ModInitializer {
-	public static final String MOD_ID = "origins-resonance";
+    public static final String MOD_ID = "origins-resonance";
 
-	// This logger is used to write text to the console and the log file.
-	// It is considered best practice to use your mod id as the logger's name.
-	// That way, it's clear which mod wrote info, warnings, and errors.
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    @Override
+    public void onInitialize() {
+        if (FabricLoader.getInstance().isModLoaded("origins-legacy")) OriginsHook.initialize();
+        MarkPayload.register();
+        PassiveDispatcher.initialize();
+        EnchantmentRules.initialize();
+        ModItems.initialize();
+        FabricLoader.getInstance().getEntrypoints(MOD_ID, ResonanceEntrypoint.class)
+                .forEach(ResonanceEntrypoint::onResonanceInitialize);
+    }
 
-	@Override
-	public void onInitialize() {
-		// This code runs as soon as Minecraft is in a mod-load-ready state.
-		// However, some things (like resources) may still be uninitialized.
-		// Proceed with mild caution.
-
-		LOGGER.info("OriginsResonance Initialized <3");
-	}
-
-	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
-	}
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
 }

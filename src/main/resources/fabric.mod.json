@@ -16,11 +16,15 @@
     ],
     "client": [
       "net.shuuphe.originsresonance.client.OriginsResonanceClient"
-    ],
-    "fabric-datagen": [
-      "net.shuuphe.originsresonance.client.OriginsResonanceDataGenerator"
     ]
   },
+  "mixins": [
+    "origins-resonance.mixins.json",
+    {
+      "config": "origins-resonance.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.18.4",
     "minecraft": "~26.1",
