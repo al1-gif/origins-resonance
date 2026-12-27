@@ -1,11 +1,14 @@
 {
   "item.origins-resonance.composite_sword": "Composite Sword",
+  "item.origins-resonance.thruster": "Thruster",
+
   "item.origins-resonance.composite_sword.everyone": "Endermen detect the wielder from §312%§r less distance.",
   "item.origins-resonance.composite_sword.attuned": "Hitting an entity leaves a §3Rift Mark§r on it for §360s§r.\n\nUse the weapon to swap places with the marked entity within §332 blocks§r. The swap consumes the mark and has no cooldown.\n\nOnly one mark can exist at a time. Hitting another entity moves it.",
   "item.origins-resonance.composite_sword.attuned.active": "Right with weapon in hand",
-  "item.origins-resonance.thruster": "Thruster",
-  "item.origins-resonance.thruster.everyone": "Charging the spear dashes you forward. Lunge cannot be applied.",
-  "item.origins-resonance.thruster.attuned": "Dashing costs no hunger. A dash in the air shortens Gift of the Winds by 5s. (Cooldown part not working yet)",
+
+  "item.origins-resonance.thruster.everyone": "Jabbing with the spear lunges you forward, at no hunger cost. Needs armor no heavier than chainmail.",
+  "item.origins-resonance.thruster.attuned": "Only Elytrian can lunge while flying and in fluids.",
+
   "weapon_type.origins-resonance.sword": "Sword",
   "weapon_type.origins-resonance.spear": "Spear",
   "screen.origins-resonance.attack_damage": "Attack damage: %s",

@@ -3,7 +3,8 @@
   "package": "net.shuuphe.originsresonance.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "LivingEntityMixin"
+    "LivingEntityMixin",
+    "SpearJabMixin"
   ],
   "injectors": {
     "defaultRequire": 1
