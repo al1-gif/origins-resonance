@@ -18,6 +18,7 @@ import net.shuuphe.originsresonance.OriginsResonance;
 import net.shuuphe.originsresonance.item.weapons.CompositeSword;
 import net.shuuphe.originsresonance.item.weapons.ConquerorTrident;
 import net.shuuphe.originsresonance.item.weapons.DirectorMace;
+import net.shuuphe.originsresonance.item.weapons.FeatherBow;
 import net.shuuphe.originsresonance.item.weapons.Thruster;
 
 import java.util.function.Function;
@@ -39,12 +40,16 @@ public final class ModItems {
                     .component(DataComponents.WEAPON, new Weapon(1))
                     .attributes(TridentItem.createAttributes()));
 
+    public static final Item FEATHER_BOW = register("feather_bow", FeatherBow::new,
+            new Item.Properties().rarity(Rarity.EPIC).durability(2031).enchantable(1));
+
     public static void initialize() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
             output.accept(COMPOSITE_SWORD);
             output.accept(THRUSTER);
             output.accept(DIRECTOR_MACE);
             output.accept(CONQUEROR_TRIDENT);
+            output.accept(FEATHER_BOW);
         });
     }
 
