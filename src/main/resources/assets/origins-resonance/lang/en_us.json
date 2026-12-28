@@ -2,6 +2,7 @@
   "item.origins-resonance.composite_sword": "Composite Sword",
   "item.origins-resonance.thruster": "Thruster",
   "item.origins-resonance.director_mace": "Don't Cross the Director",
+  "item.origins-resonance.conqueror_trident": "Conqueror of the Seas",
 
   "item.origins-resonance.composite_sword.everyone": "Endermen detect the wielder from §312%§r less distance.",
   "item.origins-resonance.composite_sword.attuned": "Hitting an entity leaves a §3Rift Mark§r on it for §360s§r.\n\nUse the weapon to swap places with the marked entity within §332 blocks§r. The swap consumes the mark and has no cooldown.\n\nOnly one mark can exist at a time. Hitting another entity moves it.",
@@ -13,6 +14,10 @@
   "item.origins-resonance.director_mace.everyone": "+§32§r hearts while held. Smash attacks like a mace.\n\nHeavy: §340%§r slower movement and §350%§r slower attacks.",
   "item.origins-resonance.director_mace.attuned": "Shulk ignores the weight, deals §3+4§r damage and cannot be knocked back.",
 
+  "item.origins-resonance.conqueror_trident.everyone": "Has built-in Loyalty. Loyalty cannot be applied.",
+  "item.origins-resonance.conqueror_trident.attuned": "Returns even from the void and other dimensions.\n\nEvery §35s§r of swimming grants a stack: §3+6%§r damage and §3+4%§r knockback, up to §35§r. A hit uses them all.",
+
+  "weapon_type.origins-resonance.trident": "Trident",
   "weapon_type.origins-resonance.mace": "Mace",
   "weapon_type.origins-resonance.sword": "Sword",
   "weapon_type.origins-resonance.spear": "Spear",

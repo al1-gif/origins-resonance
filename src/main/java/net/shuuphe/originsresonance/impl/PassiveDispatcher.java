@@ -7,7 +7,10 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
 import net.shuuphe.originsresonance.api.Passive;
 import net.shuuphe.originsresonance.api.PassiveState;
 import net.shuuphe.originsresonance.api.SignatureWeapon;
@@ -28,7 +31,7 @@ public final class PassiveDispatcher {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
             if (blocked) return;
             if (source.getEntity() instanceof ServerPlayer player && player != entity) {
-                refresh(player).forEach(passive -> passive.hit(player, entity, source));
+                attacking(player, source).forEach(passive -> passive.hit(player, entity, source));
             }
             if (entity instanceof ServerPlayer player) {
                 refresh(player).forEach(passive -> passive.hurt(player, source, damage));
@@ -37,7 +40,7 @@ public final class PassiveDispatcher {
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (source.getEntity() instanceof ServerPlayer player && player != entity) {
-                refresh(player).forEach(passive -> passive.kill(player, entity));
+                attacking(player, source).forEach(passive -> passive.kill(player, entity));
             }
             if (entity instanceof ServerPlayer player) forget(player);
         });
@@ -56,12 +59,24 @@ public final class PassiveDispatcher {
         ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> forget(listener.player));
     }
 
-    private static Set<Passive> refresh(ServerPlayer player) {
-        Set<Passive> next = new LinkedHashSet<>();
-        if (player.isAlive() && player.getMainHandItem().getItem() instanceof SignatureWeapon weapon) {
-            next.addAll(weapon.universalPassives());
-            if (weapon.isAttuned(player)) next.addAll(weapon.signaturePassives());
+    private static Set<Passive> attacking(ServerPlayer player, DamageSource source) {
+        if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getWeaponItem() != null) {
+            return passivesOf(player, arrow.getWeaponItem());
         }
+        return refresh(player);
+    }
+
+    private static Set<Passive> passivesOf(ServerPlayer player, ItemStack stack) {
+        Set<Passive> passives = new LinkedHashSet<>();
+        if (stack.getItem() instanceof SignatureWeapon weapon) {
+            passives.addAll(weapon.universalPassives());
+            if (weapon.isAttuned(player)) passives.addAll(weapon.signaturePassives());
+        }
+        return passives;
+    }
+
+    private static Set<Passive> refresh(ServerPlayer player) {
+        Set<Passive> next = player.isAlive() ? passivesOf(player, player.getMainHandItem()) : Set.of();
 
         Set<Passive> previous = ACTIVE.getOrDefault(player.getUUID(), Set.of());
         ACTIVE.put(player.getUUID(), next);

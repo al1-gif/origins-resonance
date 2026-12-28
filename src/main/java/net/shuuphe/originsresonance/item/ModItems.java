@@ -11,10 +11,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.core.component.DataComponents;
 import net.shuuphe.originsresonance.OriginsResonance;
 import net.shuuphe.originsresonance.item.weapons.CompositeSword;
+import net.shuuphe.originsresonance.item.weapons.ConquerorTrident;
 import net.shuuphe.originsresonance.item.weapons.DirectorMace;
 import net.shuuphe.originsresonance.item.weapons.Thruster;
 
@@ -31,11 +33,18 @@ public final class ModItems {
                     .component(DataComponents.TOOL, MaceItem.createToolProperties())
                     .component(DataComponents.WEAPON, new Weapon(1))
                     .attributes(MaceItem.createAttributes()));
+    public static final Item CONQUEROR_TRIDENT = register("conqueror_trident", ConquerorTrident::new,
+            new Item.Properties().rarity(Rarity.EPIC).durability(2031).enchantable(1)
+                    .component(DataComponents.TOOL, TridentItem.createToolProperties())
+                    .component(DataComponents.WEAPON, new Weapon(1))
+                    .attributes(TridentItem.createAttributes()));
+
     public static void initialize() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
             output.accept(COMPOSITE_SWORD);
             output.accept(THRUSTER);
             output.accept(DIRECTOR_MACE);
+            output.accept(CONQUEROR_TRIDENT);
         });
     }
 
