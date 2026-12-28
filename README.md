@@ -7,6 +7,7 @@ A Fabric mod for Minecraft that adds weapons built around the origins from
 
 ## Weapons
 > Work in progress. Weapons, numbers, gameplay,etc will still change. Using Vanilla weapons temporarily.
+
 | Weapon | Type | Origin | Anyone | That origin only |
 |---|---|---|---|---|
 | **Composite Sword** | Sword | Enderian | Endermen detect you from 12% less distance | Hits leave a Rift Mark for 60s. Right click to swap places with the marked entity within 32 blocks |
