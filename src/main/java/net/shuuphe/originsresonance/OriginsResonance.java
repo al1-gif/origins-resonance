@@ -8,6 +8,7 @@ import net.shuuphe.originsresonance.item.ModItems;
 import net.shuuphe.originsresonance.impl.EnchantmentRules;
 import net.shuuphe.originsresonance.impl.MarkPayload;
 import net.shuuphe.originsresonance.impl.PassiveDispatcher;
+import net.shuuphe.originsresonance.impl.TransformPayload;
 import net.shuuphe.originsresonance.impl.TridentRecall;
 import net.shuuphe.originsresonance.origins.OriginsHook;
 
@@ -18,6 +19,7 @@ public class OriginsResonance implements ModInitializer {
     public void onInitialize() {
         if (FabricLoader.getInstance().isModLoaded("origins-legacy")) OriginsHook.initialize();
         MarkPayload.register();
+        TransformPayload.initialize();
         PassiveDispatcher.initialize();
         TridentRecall.initialize();
         EnchantmentRules.initialize();

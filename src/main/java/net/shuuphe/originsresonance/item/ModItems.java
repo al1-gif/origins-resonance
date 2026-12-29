@@ -19,6 +19,7 @@ import net.shuuphe.originsresonance.item.weapons.CompositeSword;
 import net.shuuphe.originsresonance.item.weapons.ConquerorTrident;
 import net.shuuphe.originsresonance.item.weapons.DirectorMace;
 import net.shuuphe.originsresonance.item.weapons.FeatherBow;
+import net.shuuphe.originsresonance.item.weapons.HellfireBook;
 import net.shuuphe.originsresonance.item.weapons.Thruster;
 
 import java.util.function.Function;
@@ -42,6 +43,8 @@ public final class ModItems {
 
     public static final Item FEATHER_BOW = register("feather_bow", FeatherBow::new,
             new Item.Properties().rarity(Rarity.EPIC).durability(2031).enchantable(1));
+    public static final Item HELLFIRE_BOOK = register("hellfire_book", HellfireBook::new,
+            new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant());
 
     public static void initialize() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
@@ -50,6 +53,7 @@ public final class ModItems {
             output.accept(DIRECTOR_MACE);
             output.accept(CONQUEROR_TRIDENT);
             output.accept(FEATHER_BOW);
+            output.accept(HELLFIRE_BOOK);
         });
     }
 

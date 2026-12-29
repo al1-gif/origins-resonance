@@ -4,6 +4,7 @@
   "item.origins-resonance.director_mace": "Don't Cross the Director",
   "item.origins-resonance.conqueror_trident": "Conqueror of the Seas",
   "item.origins-resonance.feather_bow": "Feather Bow",
+  "item.origins-resonance.hellfire_book": "Hellfire Book",
 
   "item.origins-resonance.composite_sword.everyone": "Endermen detect the wielder from §312%§r less distance.",
   "item.origins-resonance.composite_sword.attuned": "Hitting an entity leaves a §3Rift Mark§r on it for §360s§r.\n\nUse the weapon to swap places with the marked entity within §332 blocks§r. The swap consumes the mark and has no cooldown.\n\nOnly one mark can exist at a time. Hitting another entity moves it.",
@@ -19,9 +20,17 @@
   "item.origins-resonance.conqueror_trident.attuned": "Returns even from the void and other dimensions.\n\nEvery §35s§r of swimming grants a stack: §3+6%§r damage and §3+4%§r knockback, up to §35§r. A hit uses them all.",
 
   "item.origins-resonance.feather_bow.everyone": "§3+8%§r movement speed while held.",
-  "item.origins-resonance.feather_bow.attuned": "A fully charged shot fires a §3Windburst arrow§r.\n\nKills with it grants a stack of §3+10%§r damage, up to §34§r.\n\nA shot that is not fully charged spends all stacks. At §34§r stacks, any hit spends them.",
+  "item.origins-resonance.feather_bow.attuned": "A fully charged shot fires a §3Windburst arrow§r, which bursts like a wind charge.\n\nKills with it, or by the fall it causes, grant a stack of §3+10%§r damage, up to §34§r.\n\nA shot that is not fully charged spends all stacks. At §34§r stacks, any hit spends them.",
+
+  "item.origins-resonance.hellfire_book.everyone": "Catalyst form: right click shoots an exploding fireball, left click punches. Scythe form: sweeps wide and burns.\n\nSets you on fire while held. Attacks slow. Lava does not slow or push you.",
+  "item.origins-resonance.hellfire_book.attuned": "Your flames are hidden but still count. Transforms between book and scythe.",
+  "item.origins-resonance.hellfire_book.attuned.active": "Uses your transform key",
+
+  "key.origins-resonance.transform": "Transform weapon",
+  "key.category.origins-resonance.weapons": "Origins: Resonance",
 
   "weapon_type.origins-resonance.bow": "Bow",
+  "weapon_type.origins-resonance.catalyst_scythe": "Catalyst / Scythe",
   "weapon_type.origins-resonance.trident": "Trident",
   "weapon_type.origins-resonance.mace": "Mace",
   "weapon_type.origins-resonance.sword": "Sword",

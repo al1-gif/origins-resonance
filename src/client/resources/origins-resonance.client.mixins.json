@@ -3,7 +3,9 @@
   "package": "net.shuuphe.originsresonance.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "EntityRendererMixin"
+    "EntityRendererMixin",
+    "HiddenFlamesMixin",
+    "ScreenFireMixin"
   ],
   "injectors": {
     "defaultRequire": 1

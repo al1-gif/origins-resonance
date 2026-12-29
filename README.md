@@ -14,6 +14,8 @@ A Fabric mod for Minecraft that adds weapons built around the origins from
 | **Thruster** | Spear | Elytrian | Jabbing lunges you forward at no hunger cost | Lunge while gliding and in fluids |
 | **Don't Cross the Director** | Mace | Shulk | +2 hearts and mace smash attacks, but 40% slower movement and 50% slower attacks | No slowdown, +4 attack damage and full knockback resistance |
 | **Conqueror of the Seas** | Trident | Merling | Built-in Loyalty | Returns from the void and other dimensions. Swimming builds stacks of extra damage and knockback |
+| **Feather Bow** | Bow | Avian | +8% movement speed while held | Fully charged shots burst like a wind charge. Kills with them, or by the fall they cause, stack +10% damage up to 4. A weaker shot, or any shot at 4 stacks, spends them |
+| **Hellfire Book** | Catalyst / Scythe | Blazeborn | Right click shoots an exploding fireball, left click punches. Sets you on fire while held. Lava does not slow or push you | Flames are hidden but still count. Transforms into a sweeping, burning scythe |
 
 More weapons are on the way.
 
