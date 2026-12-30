@@ -22,8 +22,8 @@
   "item.origins-resonance.feather_bow.everyone": "§3+8%§r movement speed while held.",
   "item.origins-resonance.feather_bow.attuned": "A fully charged shot fires a §3Windburst arrow§r, which bursts like a wind charge.\n\nKills with it, or by the fall it causes, grant a stack of §3+10%§r damage, up to §34§r.\n\nA shot that is not fully charged spends all stacks. At §34§r stacks, any hit spends them.",
 
-  "item.origins-resonance.hellfire_book.everyone": "Catalyst form: right click shoots an exploding fireball, left click punches. Scythe form: sweeps wide and burns.\n\nSets you on fire while held. Attacks slow. Lava does not slow or push you.",
-  "item.origins-resonance.hellfire_book.attuned": "Your flames are hidden but still count. Transforms between book and scythe.",
+  "item.origins-resonance.hellfire_book.everyone": "Right click shoots an exploding fireball, left click punches.\n\nSets you on fire while held. Attacks slow. Shallow lava walks like air, and it never pushes you.",
+  "item.origins-resonance.hellfire_book.attuned": "Your flames are hidden but still count, and you can see through lava and swim in it like water. Transforms into a sweeping, burning scythe.",
   "item.origins-resonance.hellfire_book.attuned.active": "Uses your transform key",
 
   "key.origins-resonance.transform": "Transform weapon",

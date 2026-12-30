@@ -3,6 +3,7 @@ package net.shuuphe.originsresonance.client.mixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
+import net.shuuphe.originsresonance.item.passives.HellfireFirePassive;
 import net.shuuphe.originsresonance.item.weapons.HellfireBook;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +16,8 @@ public class ScreenFireMixin {
     @Inject(method = "renderFire", at = @At("HEAD"), cancellable = true)
     private static void originsResonance$hideScreenFire(CallbackInfo ci) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && player.getMainHandItem().getItem() instanceof HellfireBook book && book.isAttuned(player)) {
+        if (player != null && player.getMainHandItem().getItem() instanceof HellfireBook book && book.isAttuned(player)
+                && !HellfireFirePassive.isBurningFromElsewhere(player)) {
             ci.cancel();
         }
     }

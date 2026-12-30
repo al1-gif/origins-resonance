@@ -5,7 +5,10 @@
   "client": [
     "EntityRendererMixin",
     "HiddenFlamesMixin",
-    "ScreenFireMixin"
+    "ScreenFireMixin",
+    "LavaFogMixin",
+    "LavaSwimInputMixin",
+    "SwimRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

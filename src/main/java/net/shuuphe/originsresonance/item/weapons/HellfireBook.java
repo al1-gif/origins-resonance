@@ -62,6 +62,12 @@ public class HellfireBook extends Item implements SignatureWeapon {
         return entity instanceof Player player && player.getMainHandItem().getItem() instanceof HellfireBook;
     }
 
+    // decided to change dat deep lava swimming is only for signature origin
+    public static boolean canSwimInLava(Entity entity) {
+        return entity instanceof Player player && player.getMainHandItem().getItem() instanceof HellfireBook book
+                && book.isAttuned(player);
+    }
+
     public static boolean isScythe(ItemStack stack) {
         return stack.has(SCYTHE);
     }
