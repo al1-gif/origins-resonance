@@ -18,13 +18,13 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.shuuphe.originsresonance.OriginsResonance;
 
-public class HellfireBolt extends LargeFireball {
+public class HellfireFireball extends LargeFireball {
     private static final int POWER = 1;
     private static final int SLOW_TICKS = 3 * 20;
     private static final ResourceKey<DamageType> BLAST =
             ResourceKey.create(Registries.DAMAGE_TYPE, OriginsResonance.id("hellfire_blast"));
 
-    public HellfireBolt(ServerLevel level, ServerPlayer owner, Vec3 direction) {
+    public HellfireFireball(ServerLevel level, ServerPlayer owner, Vec3 direction) {
         super(level, owner, direction, POWER);
     }
 

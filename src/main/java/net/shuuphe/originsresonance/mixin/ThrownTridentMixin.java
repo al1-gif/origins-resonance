@@ -39,13 +39,13 @@ public abstract class ThrownTridentMixin extends AbstractArrow {
         if (trident.level().isClientSide() || !(trident.getWeaponItem().getItem() instanceof ConquerorTrident)) return;
 
         // on the way to another dimension tridentrecall moves it not vanilla
-        if (TridentRecall.track(trident, dealtDamage)) {
+        if (TridentRecall.updateFlight(trident, dealtDamage)) {
             ci.cancel();
             return;
         }
 
-        if (dealtDamage && TridentRecall.recalls(trident) && trident.getOwner()
-                instanceof ServerPlayer owner && !owner.isAlive()) {
+        if (dealtDamage && TridentRecall.isTracked(trident) && trident.getOwner()
+                instanceof ServerPlayer wielder && !wielder.isAlive()) {
             trident.setDeltaMovement(Vec3.ZERO);
             ci.cancel();
         }
@@ -70,9 +70,9 @@ public abstract class ThrownTridentMixin extends AbstractArrow {
         ThrownTrident trident = (ThrownTrident) (Object) this;
         if (level().isClientSide() || !(trident.getWeaponItem().getItem() instanceof ConquerorTrident)) return;
         if (!dealtDamage && !isNoPhysics()) return;
-        if (!(trident.getOwner() instanceof ServerPlayer owner) || !owner.isAlive()) return;
+        if (!(trident.getOwner() instanceof ServerPlayer wielder) || !wielder.isAlive()) return;
 
-        Vec3 toOwner = owner.getEyePosition().subtract(position());
+        Vec3 toOwner = wielder.getEyePosition().subtract(position());
         double speed = Math.min(getDeltaMovement().length(), Math.min(2.5, toOwner.length()));
         setDeltaMovement(toOwner.normalize().scale(speed));
         needsSync = true;
@@ -83,12 +83,12 @@ public abstract class ThrownTridentMixin extends AbstractArrow {
         if (level().isClientSide()) return;
 
         ThrownTrident trident = (ThrownTrident) (Object) this;
-        if (!TridentRecall.recalls(trident)) {
+        if (!TridentRecall.isTracked(trident)) {
             super.onBelowWorld();
             return;
         }
 
-        if (trident.getOwner() instanceof ServerPlayer owner && owner.isAlive()) {
+        if (trident.getOwner() instanceof ServerPlayer wielder && wielder.isAlive()) {
             if (!dealtDamage) {
                 setDeltaMovement(getDeltaMovement().scale(0.2));
                 dealtDamage = true;
@@ -100,7 +100,7 @@ public abstract class ThrownTridentMixin extends AbstractArrow {
 
     @ModifyArg(method = "onHitEntity", index = 1, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/Entity;hurtOrSimulate(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
-    private float originsResonance$chargedThrow(float damage) {
+    private float originsResonance$stackedThrow(float damage) {
         ThrownTrident trident = (ThrownTrident) (Object) this;
         if (trident.getOwner() instanceof ServerPlayer player
                 && trident.getWeaponItem().getItem() instanceof ConquerorTrident weapon) {

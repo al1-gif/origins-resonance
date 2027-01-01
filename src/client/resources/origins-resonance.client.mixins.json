@@ -4,9 +4,10 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "EntityRendererMixin",
-    "HiddenFlamesMixin",
-    "ScreenFireMixin",
-    "LavaFogMixin",
+    "IllusionOutlineMixin",
+    "FireBodyMixin",
+    "FireVisionMixin",
+    "LavaVisionMixin",
     "LavaSwimInputMixin",
     "SwimRenderMixin"
   ],

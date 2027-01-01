@@ -10,17 +10,17 @@ import java.util.List;
 
 /**
  * implement this on an {@link net.minecraft.world.item.Item} to make it a signature weapon.
- * the item then gets passives and the weapon panels on the origin screen.
+ * the item then gets passives and a description in its tooltip.
  * <p>
  * universal passives work for everyone, signature passives only for the signature origin.
  * keep the passive lists in fields and return the same objects every call. new objects
  * each call would run {@link Passive#held} and {@link Passive#unheld} every tick.
  * <p>
- * the panels show your lang entries at the item's translation key plus:
+ * the tooltip shows your lang entries at the item's translation key plus:
  * <ul>
- * <li>{@code .everyone}: the universal passive text</li>
- * <li>{@code .attuned}: the signature passive text</li>
- * <li>{@code .attuned.active}: optional. adds the ability mark and a tooltip</li>
+ * <li>{@code .universal}: the universal passive text</li>
+ * <li>{@code .signature}: the signature passive text</li>
+ * <li>{@code .signature.active}: optional. a line saying how to trigger the ability</li>
  * </ul>
  */
 public interface SignatureWeapon {

@@ -7,12 +7,12 @@ import net.minecraft.world.item.Item;
 import net.shuuphe.originsresonance.api.Passive;
 import net.shuuphe.originsresonance.api.SignatureWeapon;
 import net.shuuphe.originsresonance.item.passives.LowerDetectionPassive;
-import net.shuuphe.originsresonance.item.passives.MarkSwapPassive;
+import net.shuuphe.originsresonance.item.passives.RiftSwapPassive;
 
 import java.util.List;
 
 public class CompositeSword extends Item implements SignatureWeapon {
-    private final List<Passive> signature = List.of(new MarkSwapPassive());
+    private final List<Passive> signature = List.of(new RiftSwapPassive());
 
     public CompositeSword(Properties properties) {
         super(properties);

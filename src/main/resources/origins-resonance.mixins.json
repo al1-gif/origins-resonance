@@ -4,13 +4,16 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AbstractArrowMixin",
-    "IgniteMixin",
+    "ExternalFireMixin",
     "LavaFlowMixin",
     "LavaWalkMixin",
     "LivingEntityMixin",
-    "SpearJabMixin",
-    "SwimPoseMixin",
-    "ThrownTridentMixin"
+    "ThrusterLungeMixin",
+    "LavaSwimPoseMixin",
+    "ThrownTridentMixin",
+    "DissectorAttackMixin",
+    "VulnerableMixin",
+    "SignatureNameMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LavaFogEnvironment.class)
-public class LavaFogMixin {
+public class LavaVisionMixin {
     // i might change this in future acc to my mood
     private static final float SIGHT = 48;
 

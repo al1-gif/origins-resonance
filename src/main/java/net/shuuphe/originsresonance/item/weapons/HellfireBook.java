@@ -26,9 +26,11 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.shuuphe.originsresonance.OriginsResonance;
+import net.shuuphe.originsresonance.api.Indicator;
 import net.shuuphe.originsresonance.api.Passive;
+import net.shuuphe.originsresonance.api.PassiveState;
 import net.shuuphe.originsresonance.api.SignatureWeapon;
-import net.shuuphe.originsresonance.item.passives.HellfireFirePassive;
+import net.shuuphe.originsresonance.item.passives.EverburnPassive;
 import net.shuuphe.originsresonance.item.passives.HellfireMeleePassive;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,21 +40,24 @@ import java.util.List;
  * one weapon, two forms. catalyst and scythe which can be used by transfrm key
  */
 public class HellfireBook extends Item implements SignatureWeapon {
-    private static final DataComponentType<Boolean> SCYTHE = Registry.register(
-            BuiltInRegistries.DATA_COMPONENT_TYPE, OriginsResonance.id("scythe"),
+    private static final DataComponentType<Boolean> HELLFIRE_SCYTHE = Registry.register(
+            BuiltInRegistries.DATA_COMPONENT_TYPE, OriginsResonance.id("hellfire_scythe"),
             DataComponentType.<Boolean>builder()
                     .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
 
-    private static final ItemAttributeModifiers SCYTHE_ATTRIBUTES = ItemAttributeModifiers.builder()
+    private static final ItemAttributeModifiers HELLFIRE_SCYTHE_ATTRIBUTES = ItemAttributeModifiers.builder()
             .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 7,
                     AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
             .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -3,
                     AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
             .build();
 
-    private static final int COOLDOWN_TICKS = 3 * 20;
+    private static final int FIREBALL_COOLDOWN = 3 * 20;
 
-    private final List<Passive> universal = List.of(new HellfireFirePassive(), new HellfireMeleePassive());
+    private static final PassiveState<Long> FIREBALL_READY =
+            PassiveState.keptOnDeath(OriginsResonance.id("fireball_ready"), Codec.LONG);
+
+    private final List<Passive> universal = List.of(new EverburnPassive(), new HellfireMeleePassive());
 
     public HellfireBook(Properties properties) {
         super(properties);
@@ -68,18 +73,28 @@ public class HellfireBook extends Item implements SignatureWeapon {
                 && book.isAttuned(player);
     }
 
-    public static boolean isScythe(ItemStack stack) {
-        return stack.has(SCYTHE);
+    public static boolean isHellfireScythe(ItemStack stack) {
+        return stack.has(HELLFIRE_SCYTHE);
     }
 
-    public static void setScythe(ItemStack stack, boolean scythe) {
+    public static void setHellfireScythe(ItemStack stack, boolean scythe) {
         if (scythe) {
-            stack.set(SCYTHE, true);
-            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, SCYTHE_ATTRIBUTES);
+            stack.set(HELLFIRE_SCYTHE, true);
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, HELLFIRE_SCYTHE_ATTRIBUTES);
         } else {
-            stack.remove(SCYTHE);
+            stack.remove(HELLFIRE_SCYTHE);
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
         }
+    }
+
+    public static void fireballIndicator(ServerPlayer player, List<Indicator> indicators) {
+        long left = fireballLeft(player);
+        if (left > 0) indicators.add(Indicator.cooldown("indicator.origins-resonance.fireball", (int) left, FIREBALL_COOLDOWN));
+    }
+
+    private static long fireballLeft(ServerPlayer player) {
+        Long ready = FIREBALL_READY.get(player);
+        return ready == null ? 0 : ready - player.level().getGameTime();
     }
 
     @Override
@@ -99,7 +114,7 @@ public class HellfireBook extends Item implements SignatureWeapon {
 
     @Override
     public InteractionResult use(Level level, Player user, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND || isScythe(user.getItemInHand(hand))) return InteractionResult.PASS;
+        if (hand != InteractionHand.MAIN_HAND || isHellfireScythe(user.getItemInHand(hand))) return InteractionResult.PASS;
         if (user instanceof ServerPlayer player) cast(player, player.getItemInHand(hand));
         return InteractionResult.SUCCESS;
     }
@@ -107,17 +122,25 @@ public class HellfireBook extends Item implements SignatureWeapon {
     // anyone else who ends up with the scythe form gets the book
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
-        if (isScythe(stack) && entity instanceof ServerPlayer player && !isAttuned(player)) setScythe(stack, false);
+        if (isHellfireScythe(stack) && entity instanceof ServerPlayer player && !isAttuned(player)) setHellfireScythe(stack, false);
     }
 
     private void cast(ServerPlayer player, ItemStack stack) {
-        player.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
+        // need to put the cds back since vanilla cd are lost on logout
+        long left = fireballLeft(player);
+        if (left > 0) {
+            player.getCooldowns().addCooldown(stack, (int) left);
+            return;
+        }
+
+        player.getCooldowns().addCooldown(stack, FIREBALL_COOLDOWN);
+        FIREBALL_READY.set(player, player.level().getGameTime() + FIREBALL_COOLDOWN);
 
         ServerLevel level = (ServerLevel) player.level();
         Vec3 look = player.getLookAngle();
-        HellfireBolt bolt = new HellfireBolt(level, player, look);
-        bolt.setPos(player.getEyePosition().add(look).subtract(0, 0.5, 0));
-        level.addFreshEntity(bolt);
+        HellfireFireball fireball = new HellfireFireball(level, player, look);
+        fireball.setPos(player.getEyePosition().add(look).subtract(0, 0.5, 0));
+        level.addFreshEntity(fireball);
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.GHAST_SHOOT, SoundSource.PLAYERS, 1, 1);

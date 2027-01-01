@@ -1,10 +1,9 @@
 package net.shuuphe.originsresonance.item.passives;
 
+import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -19,10 +18,13 @@ import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SimpleExplosionDamageCalculator;
 import net.minecraft.world.phys.Vec3;
+import net.shuuphe.originsresonance.OriginsResonance;
+import net.shuuphe.originsresonance.api.Indicator;
 import net.shuuphe.originsresonance.api.Passive;
 import net.shuuphe.originsresonance.api.PassiveState;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,18 +34,19 @@ import java.util.function.Predicate;
 public class WindburstPassive implements Passive {
     private static final int MAX_STACKS = 4;
     private static final float DAMAGE_PER_STACK = 0.1f;
-    private static final int KILL_TICKS = 5 * 20;
+    private static final int KILL_WINDOW = 5 * 20;
     private static final float BURST_RADIUS = 1.2f;
     private static final float BURST_KNOCKBACK = 1.22f;
 
-    private final PassiveState<Integer> stacks = new PassiveState<>();
-    private final Map<UUID, Pending> pending = new HashMap<>();
+    private static final PassiveState<Integer> STACKS =
+            PassiveState.saved(OriginsResonance.id("windburst_stacks"), Codec.INT);
+    private final Map<UUID, PendingKill> pending = new HashMap<>();
 
     public WindburstPassive() {
         ServerLivingEntityEvents.AFTER_DEATH.register(this::died);
     }
 
-    public boolean hit(ServerPlayer shooter, AbstractArrow arrow, LivingEntity target, Predicate<Float> damage) {
+    public boolean applyHit(ServerPlayer shooter, AbstractArrow arrow, LivingEntity target, Predicate<Float> damage) {
         int count = stacks(shooter);
         boolean windburst = arrow.isCritArrow();
         boolean spends = count >= MAX_STACKS || (!windburst && count > 0);
@@ -53,15 +56,14 @@ public class WindburstPassive implements Passive {
         if (spends) {
             pending.remove(target.getUUID());
         } else if (windburst) {
-            pending.put(target.getUUID(), new Pending(shooter.getUUID(), arrow.getUUID(), now + KILL_TICKS));
+            pending.put(target.getUUID(), new PendingKill(shooter.getUUID(), arrow.getUUID(), now + KILL_WINDOW));
         }
 
         boolean landed = damage.test(spends ? 1 + DAMAGE_PER_STACK * count : 1);
         if (!landed) {
             pending.remove(target.getUUID());
         } else if (spends) {
-            stacks.remove(shooter);
-            show(shooter);
+            STACKS.remove(shooter);
         }
         return landed;
     }
@@ -76,7 +78,7 @@ public class WindburstPassive implements Passive {
     }
 
     private void died(LivingEntity victim, DamageSource source) {
-        Pending entry = pending.remove(victim.getUUID());
+        PendingKill entry = pending.remove(victim.getUUID());
         if (entry == null || victim.level().getGameTime() > entry.expires()) return;
 
         boolean byArrow = source.getDirectEntity() != null && source.getDirectEntity().getUUID().equals(entry.arrow());
@@ -86,20 +88,20 @@ public class WindburstPassive implements Passive {
         ServerPlayer shooter = ((ServerLevel) victim.level()).getServer().getPlayerList().getPlayer(entry.shooter());
         if (shooter == null || !shooter.isAlive()) return;
 
-        stacks.set(shooter, Math.min(MAX_STACKS, stacks(shooter) + 1));
-        show(shooter);
+        STACKS.set(shooter, Math.min(MAX_STACKS, stacks(shooter) + 1));
     }
 
-    private void show(ServerPlayer player) {
-        player.connection.send(new ClientboundSetActionBarTextPacket(
-                Component.literal("Temp Stack Check (for now): " + stacks(player) + "/" + MAX_STACKS)));
+    @Override
+    public void indicators(ServerPlayer player, List<Indicator> indicators) {
+        int count = stacks(player);
+        if (count > 0) indicators.add(Indicator.stacks("indicator.origins-resonance.stacks", count, MAX_STACKS));
     }
 
     private int stacks(ServerPlayer player) {
-        Integer count = stacks.get(player);
+        Integer count = STACKS.get(player);
         return count == null ? 0 : count;
     }
 
-    private record Pending(UUID shooter, UUID arrow, long expires) {
+    private record PendingKill(UUID shooter, UUID arrow, long expires) {
     }
 }

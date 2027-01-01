@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.shuuphe.originsresonance.OriginsResonance;
+import net.shuuphe.originsresonance.item.weapons.DissectorScythe;
 import net.shuuphe.originsresonance.item.weapons.HellfireBook;
 
 public record TransformPayload() implements CustomPacketPayload {
@@ -22,15 +23,18 @@ public record TransformPayload() implements CustomPacketPayload {
         ServerPlayNetworking.registerGlobalReceiver(TYPE, (payload, context) -> transform(context.player()));
     }
 
-    // instant for now. animation not done yet. its in process.
     private static void transform(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if (player.isSpectator() || !player.isAlive()
-                || !(stack.getItem() instanceof HellfireBook book) || !book.isAttuned(player)) return;
+        if (player.isSpectator() || !player.isAlive()) return;
 
-        HellfireBook.setScythe(stack, !HellfireBook.isScythe(stack));
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1, 1);
+        if (stack.getItem() instanceof DissectorScythe scythe && scythe.isAttuned(player)) {
+            Illusions.summon(player);
+        } else if (stack.getItem() instanceof HellfireBook book && book.isAttuned(player)) {
+            // instant for now. animation not done yet. its in process.
+            HellfireBook.setHellfireScythe(stack, !HellfireBook.isHellfireScythe(stack));
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1, 1);
+        }
     }
 
     @Override

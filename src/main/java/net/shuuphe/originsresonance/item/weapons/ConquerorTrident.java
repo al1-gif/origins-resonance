@@ -9,13 +9,13 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.shuuphe.originsresonance.api.Passive;
 import net.shuuphe.originsresonance.api.SignatureWeapon;
-import net.shuuphe.originsresonance.item.passives.SwimChargePassive;
+import net.shuuphe.originsresonance.item.passives.SwimStackPassive;
 
 import java.util.List;
 
 public class ConquerorTrident extends TridentItem implements SignatureWeapon {
-    private final SwimChargePassive swimCharge = new SwimChargePassive();
-    private final List<Passive> signature = List.of(swimCharge);
+    private final SwimStackPassive swimStacks = new SwimStackPassive();
+    private final List<Passive> signature = List.of(swimStacks);
 
     public ConquerorTrident(Properties properties) {
         super(properties);
@@ -42,6 +42,6 @@ public class ConquerorTrident extends TridentItem implements SignatureWeapon {
     }
 
     public float thrownDamageMultiplier(ServerPlayer player) {
-        return isAttuned(player) ? swimCharge.damageMultiplier(player) : 1;
+        return isAttuned(player) ? swimStacks.damageMultiplier(player) : 1;
     }
 }

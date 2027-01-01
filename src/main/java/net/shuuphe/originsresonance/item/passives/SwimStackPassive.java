@@ -1,7 +1,6 @@
 package net.shuuphe.originsresonance.item.passives;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import com.mojang.serialization.Codec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -11,17 +10,21 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import net.shuuphe.originsresonance.OriginsResonance;
+import net.shuuphe.originsresonance.api.Indicator;
 import net.shuuphe.originsresonance.api.Passive;
 import net.shuuphe.originsresonance.api.PassiveState;
 
-public class SwimChargePassive implements Passive {
+import java.util.List;
+
+public class SwimStackPassive implements Passive {
     private static final int TICKS_PER_STACK = 5 * 20;
     private static final int MAX_STACKS = 5;
     private static final double DAMAGE_PER_STACK = 0.06;
     private static final double KNOCKBACK_PER_STACK = 0.04;
     private static final double BASE_KNOCKBACK = 0.4;
 
-    private final PassiveState<Integer> stacks = new PassiveState<>();
+    private static final PassiveState<Integer> STACKS =
+            PassiveState.saved(OriginsResonance.id("swim_stacks"), Codec.INT);
     private final PassiveState<Integer> swimTicks = new PassiveState<>();
 
     public float damageMultiplier(ServerPlayer player) {
@@ -30,15 +33,26 @@ public class SwimChargePassive implements Passive {
 
     @Override
     public void tick(ServerPlayer player) {
-        charge(player);
-        updateMelee(player);
+        buildStack(player);
+        updateDamageBonus(player);
+    }
+
+    @Override
+    public void indicators(ServerPlayer player, List<Indicator> indicators) {
+        int count = stacks(player);
+        if (count > 0) indicators.add(Indicator.stacks("indicator.origins-resonance.stacks", count, MAX_STACKS));
+
+        Integer ticks = swimTicks.get(player);
+        if (ticks != null) {
+            indicators.add(Indicator.cooldown("indicator.origins-resonance.next_stack", TICKS_PER_STACK - ticks, TICKS_PER_STACK));
+        }
     }
 
     @Override
     public void unheld(ServerPlayer player) {
         swimTicks.remove(player);
         AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
-        if (damage != null) damage.removeModifier(OriginsResonance.id("swim_charge"));
+        if (damage != null) damage.removeModifier(OriginsResonance.id("swim_stack_damage"));
     }
 
     @Override
@@ -52,15 +66,15 @@ public class SwimChargePassive implements Passive {
         target.push(away.x * strength, 0, away.z * strength);
         target.hurtMarked = true;
 
-        stacks.remove(player);
+        STACKS.remove(player);
     }
 
     @Override
     public void kill(ServerPlayer player, LivingEntity victim) {
-        stacks.remove(player);
+        STACKS.remove(player);
     }
 
-    private void charge(ServerPlayer player) {
+    private void buildStack(ServerPlayer player) {
         boolean natural = !player.hasEffect(MobEffects.WATER_BREATHING)
                 && player.getAirSupply() >= player.getMaxAirSupply();
         if (!player.isSwimming() || !natural || stacks(player) >= MAX_STACKS) {
@@ -76,27 +90,25 @@ public class SwimChargePassive implements Passive {
         }
 
         swimTicks.remove(player);
-        stacks.set(player, stacks(player) + 1);
-        player.connection.send(new ClientboundSetActionBarTextPacket(
-                Component.literal("Temp Stack Check (for now): " + stacks(player) + "/" + MAX_STACKS)));
+        STACKS.set(player, stacks(player) + 1);
     }
 
-    private void updateMelee(ServerPlayer player) {
+    private void updateDamageBonus(ServerPlayer player) {
         AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage == null) return;
 
         double bonus = DAMAGE_PER_STACK * stacks(player);
-        AttributeModifier current = damage.getModifier(OriginsResonance.id("swim_charge"));
+        AttributeModifier current = damage.getModifier(OriginsResonance.id("swim_stack_damage"));
         if (bonus == 0) {
             if (current != null) damage.removeModifier(current.id());
         } else if (current == null || current.amount() != bonus) {
-            damage.addOrUpdateTransientModifier(new AttributeModifier(OriginsResonance.id("swim_charge"),
+            damage.addOrUpdateTransientModifier(new AttributeModifier(OriginsResonance.id("swim_stack_damage"),
                     bonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
 
     private int stacks(ServerPlayer player) {
-        Integer count = stacks.get(player);
+        Integer count = STACKS.get(player);
         return count == null ? 0 : count;
     }
 }

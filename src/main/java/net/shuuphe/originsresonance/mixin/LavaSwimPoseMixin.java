@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
-public class SwimPoseMixin {
+public class LavaSwimPoseMixin {
     @Inject(method = "updateSwimming", at = @At("HEAD"), cancellable = true)
     private void originsResonance$swimInLava(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;

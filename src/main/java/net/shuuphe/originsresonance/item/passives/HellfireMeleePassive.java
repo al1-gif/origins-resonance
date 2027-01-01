@@ -13,10 +13,12 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.shuuphe.originsresonance.api.Indicator;
 import net.shuuphe.originsresonance.api.Passive;
 import net.shuuphe.originsresonance.api.PassiveState;
 import net.shuuphe.originsresonance.item.weapons.HellfireBook;
 
+import java.util.List;
 import java.util.UUID;
 
 public class HellfireMeleePassive implements Passive {
@@ -44,6 +46,11 @@ public class HellfireMeleePassive implements Passive {
     }
 
     @Override
+    public void indicators(ServerPlayer player, List<Indicator> indicators) {
+        HellfireBook.fireballIndicator(player, indicators);
+    }
+
+    @Override
     public void kill(ServerPlayer player, LivingEntity victim) {
         strike(player, victim);
     }
@@ -55,7 +62,7 @@ public class HellfireMeleePassive implements Passive {
         swings.remove(player);
 
         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOW_TICKS, 0), player);
-        if (!HellfireBook.isScythe(player.getMainHandItem())) return;
+        if (!HellfireBook.isHellfireScythe(player.getMainHandItem())) return;
 
         target.igniteForSeconds(FIRE_SECONDS);
         if (swing.sweeps()) sweep(player, target);

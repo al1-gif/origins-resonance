@@ -32,7 +32,7 @@ public class AbstractArrowMixin {
         ServerPlayer shooter = (ServerPlayer) arrow.getOwner();
         boolean windburst = arrow.isCritArrow();
         boolean landed = target instanceof LivingEntity living
-                ? bow.windburst().hit(shooter, arrow, living, multiplier -> original.call(target, source, damage * multiplier))
+                ? bow.windburst().applyHit(shooter, arrow, living, multiplier -> original.call(target, source, damage * multiplier))
                 : original.call(target, source, damage);
 
         if (windburst) {

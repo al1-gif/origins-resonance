@@ -6,6 +6,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
+import java.util.List;
+
 /**
  * a weapon effect. override only the methods you need.
  * and runs only while the weapon is in the player's main hand.
@@ -57,6 +59,12 @@ public interface Passive {
      */
     default InteractionResult use(ServerPlayer player) {
         return InteractionResult.PASS;
+    }
+
+    /**
+     * adds indicators to show while active.
+     */
+    default void indicators(ServerPlayer player, List<Indicator> indicators) {
     }
 
     /**

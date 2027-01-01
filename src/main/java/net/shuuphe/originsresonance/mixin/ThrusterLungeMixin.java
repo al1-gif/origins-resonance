@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PiercingWeapon.class)
-public class SpearJabMixin {
+public class ThrusterLungeMixin {
     @Inject(method = "attack", at = @At("TAIL"))
     private void originsResonance$lunge(LivingEntity attacker, EquipmentSlot hand, CallbackInfo ci) {
         if (attacker instanceof ServerPlayer player

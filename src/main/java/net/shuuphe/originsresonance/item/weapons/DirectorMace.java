@@ -18,13 +18,13 @@ public class DirectorMace extends MaceItem implements SignatureWeapon {
                     4, AttributeModifier.Operation.ADD_VALUE, player -> true),
             new HeldAttributePassive(Attributes.MOVEMENT_SPEED, OriginsResonance.id("director_weight_speed"),
                     -0.4, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, player -> !isAttuned(player)),
-            new HeldAttributePassive(Attributes.ATTACK_SPEED, OriginsResonance.id("director_weight_swing"),
+            new HeldAttributePassive(Attributes.ATTACK_SPEED, OriginsResonance.id("director_swing"),
                     -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, player -> !isAttuned(player)));
 
     private final List<Passive> signature = List.of(
             new HeldAttributePassive(Attributes.ATTACK_DAMAGE, OriginsResonance.id("director_shulk_damage"),
                     4, AttributeModifier.Operation.ADD_VALUE, player -> true),
-            new HeldAttributePassive(Attributes.KNOCKBACK_RESISTANCE, OriginsResonance.id("director_shulk_footing"),
+            new HeldAttributePassive(Attributes.KNOCKBACK_RESISTANCE, OriginsResonance.id("director_footing"),
                     1, AttributeModifier.Operation.ADD_VALUE, player -> true));
 
     public DirectorMace(Properties properties) {

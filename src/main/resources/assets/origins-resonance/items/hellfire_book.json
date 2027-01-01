@@ -2,7 +2,7 @@
   "model": {
     "type": "minecraft:condition",
     "property": "minecraft:has_component",
-    "component": "origins-resonance:scythe",
+    "component": "origins-resonance:hellfire_scythe",
     "on_true": {
       "type": "minecraft:model",
       "model": "minecraft:item/netherite_hoe"

@@ -11,12 +11,15 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.shuuphe.originsresonance.api.Indicator;
 import net.shuuphe.originsresonance.api.Passive;
 import net.shuuphe.originsresonance.api.PassiveState;
 import net.shuuphe.originsresonance.api.SignatureWeapon;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -26,21 +29,21 @@ public final class PassiveDispatcher {
 
     public static void initialize() {
         ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers()
-                .forEach(player -> refresh(player).forEach(passive -> passive.tick(player))));
+                .forEach(PassiveDispatcher::tick));
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
             if (blocked) return;
             if (source.getEntity() instanceof ServerPlayer player && player != entity) {
-                attacking(player, source).forEach(passive -> passive.hit(player, entity, source));
+                passivesForAttack(player, source).forEach(passive -> passive.hit(player, entity, source));
             }
             if (entity instanceof ServerPlayer player) {
-                refresh(player).forEach(passive -> passive.hurt(player, source, damage));
+                updateActive(player).forEach(passive -> passive.hurt(player, source, damage));
             }
         });
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (source.getEntity() instanceof ServerPlayer player && player != entity) {
-                attacking(player, source).forEach(passive -> passive.kill(player, entity));
+                passivesForAttack(player, source).forEach(passive -> passive.kill(player, entity));
             }
             if (entity instanceof ServerPlayer player) forget(player);
         });
@@ -49,21 +52,33 @@ public final class PassiveDispatcher {
             if (hand != InteractionHand.MAIN_HAND || user.isSpectator() || !(user instanceof ServerPlayer player)) {
                 return InteractionResult.PASS;
             }
-            for (Passive passive : refresh(player)) {
+            for (Passive passive : updateActive(player)) {
                 InteractionResult result = passive.use(player);
                 if (result != InteractionResult.PASS) return result;
             }
             return InteractionResult.PASS;
         });
 
-        ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> forget(listener.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> {
+            forget(listener.player);
+            IndicatorsPayload.forget(listener.player);
+        });
     }
 
-    private static Set<Passive> attacking(ServerPlayer player, DamageSource source) {
+    private static void tick(ServerPlayer player) {
+        Set<Passive> active = updateActive(player);
+        active.forEach(passive -> passive.tick(player));
+
+        List<Indicator> indicators = new ArrayList<>();
+        active.forEach(passive -> passive.indicators(player, indicators));
+        IndicatorsPayload.send(player, indicators);
+    }
+
+    private static Set<Passive> passivesForAttack(ServerPlayer player, DamageSource source) {
         if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getWeaponItem() != null) {
             return passivesOf(player, arrow.getWeaponItem());
         }
-        return refresh(player);
+        return updateActive(player);
     }
 
     private static Set<Passive> passivesOf(ServerPlayer player, ItemStack stack) {
@@ -75,7 +90,7 @@ public final class PassiveDispatcher {
         return passives;
     }
 
-    private static Set<Passive> refresh(ServerPlayer player) {
+    private static Set<Passive> updateActive(ServerPlayer player) {
         Set<Passive> next = player.isAlive() ? passivesOf(player, player.getMainHandItem()) : Set.of();
 
         Set<Passive> previous = ACTIVE.getOrDefault(player.getUUID(), Set.of());
