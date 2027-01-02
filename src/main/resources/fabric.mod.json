@@ -7,6 +7,11 @@
   "authors": [
     "Shuuphe"
   ],
+  "contact": {
+    "homepage": "https://github.com/al1-gif",
+    "sources": "https://github.com/al1-gif/origins-resonance",
+    "issues": "https://github.com/al1-gif/origins-resonance/issues"
+  },
   "license": "MIT",
   "icon": "assets/origins-resonance/icon.png",
   "environment": "*",
